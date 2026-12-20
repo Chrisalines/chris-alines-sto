@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="sw"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chris Alines Store</title><style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:16px;color:#222}
+h1{text-align:center;color:#0b6e4f}.box{background:#fff;padding:16px;border-radius:14px;margin:14px auto;max-width:700px;box-shadow:0 2px 8px #0002}
+input,button{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
+button{background:#0b6e4f;color:#fff;border:0;font-weight:bold}
+.item{border-bottom:1px solid #ddd;padding:12px 0}.row{display:flex;gap:8px}
+.row button{flex:1}.sell{background:#1565c0}.edit{background:#ef6c00}.del{background:#c62828}
+.small{color:#555;font-size:14px}.total{font-size:18px;font-weight:bold;color:#0b6e4f}
+</style></head><body><h1>Chris Alines Store</h1>
+<div class="box"><h2>Ongeza Bidhaa</h2>
+<input id="name" placeholder="Jina la bidhaa">
+<input id="buy" type="number" placeholder="Bei ya kununua (TSh)">
+<input id="sell" type="number" placeholder="Bei ya kuuza (TSh)">
+<input id="qty" type="number" placeholder="Idadi (stock)">
+<button onclick="addItem()">Hifadhi Bidhaa</button></div>
+<div class="box"><h2>Muhtasari</h2><div id="summary"></div></div>
+<div class="box"><h2>Bidhaa Zilizopo</h2>
+<input id="search" placeholder="Tafuta bidhaa..." oninput="render()">
+<div id="list"></div></div>
+<div class="box"><h2>Historia ya Mauzo</h2><div id="sales"></div>
+<button class="del" onclick="clearSales()">Futa Historia ya Mauzo</button></div>
+<script>
+let items=JSON.parse(localStorage.getItem('items')||'[]');
+let sales=JSON.parse(localStorage.getItem('sales')||'[]');
+let editId=null;
+function money(n){return 'TSh '+Number(n).toLocaleString();}
+function save(){localStorage.setItem('items',JSON.stringify(items));
+localStorage.setItem('sales',JSON.stringify(sales));}
+function addItem(){
+let name=document.getElementById('name').value.trim();
+let buy=+document.getElementById('buy').value;
+let sell=+document.getElementById('sell').value;
+let qty=+document.getElementById('qty').value;
+if(!name||buy<0||sell<=0||qty<0){alert('Jaza taarifa zote sahihi');return;}
+if(editId){let i=items.find(x=>x.id==editId);
+Object.assign(i,{name,buy,sell,qty});editId=null;}
+else items.push({id:Date.now(),name,buy,sell,qty});
+['name','buy','sell','qty'].forEach(id=>document.getElementById(id).value='');
+save();render();}
+function sellItem(id){let i=items.find(x=>x.id==id);
+if(!i||i.qty<=0){alert('Stock imeisha');return;}
+let q=+prompt('Umeuza ngapi za '+i.name+'?',1);
+if(!q||q<=0||q>i.qty){alert('Idadi si sahihi');return;}
+i.qty-=q;sales.unshift({id:Date.now(),name:i.name,qty:q,
+sell:i.sell,buy:i.buy,profit:(i.sell-i.buy)*q,
+date:new Date().toLocaleString()});save();render();}
+function editItem(id){let i=items.find(x=>x.id==id);editId=id;
+document.getElementById('name').value=i.name;
+document.getElementById('buy').value=i.buy;
+document.getElementById('sell').value=i.sell;
+document.getElementById('qty').value=i.qty;
+window.scrollTo(0,0);alert('Badili taarifa kisha bonyeza Hifadhi Bidhaa');}
+function deleteItem(id){if(confirm('Una uhakika kufuta bidhaa hii?')){
+items=items.filter(x=>x.id!=id);save();render();}}
+  function clearSales(){if(confirm('Futa historia yote ya mauzo?')){
+sales=[];save();render();}}
+function render(){
+let q=(document.getElementById('search').value||'').toLowerCase();
+let stockValue=items.reduce((a,i)=>a+i.buy*i.qty,0);
+let totalSales=sales.reduce((a,s)=>a+s.sell*s.qty,0);
+let totalProfit=sales.reduce((a,s)=>a+s.profit,0);
+document.getElementById('summary').innerHTML=
+'<p class="total">Thamani ya Stock: '+money(stockValue)+'</p>'+
+'<p class="total">Jumla ya Mauzo: '+money(totalSales)+'</p>'+
+'<p class="total">Jumla ya Faida: '+money(totalProfit)+'</p>';
+let shown=items.filter(i=>i.name.toLowerCase().includes(q));
+document.getElementById('list').innerHTML=shown.length?
+shown.map(i=>'<div class="item"><b>'+i.name+'</b><br>'+
+'<span class="small">Kununua: '+money(i.buy)+' | Kuuza: '+money(i.sell)+
+' | Faida kwa moja: '+money(i.sell-i.buy)+'<br>Stock: '+i.qty+'</span>'+
+'<div class="row"><button class="sell" onclick="sellItem('+i.id+')">Uza</button>'+
+'<button class="edit" onclick="editItem('+i.id+')">Badili</button>'+
+'<button class="del" onclick="deleteItem('+i.id+')">Futa</button></div></div>').join('')
+:'<p>Hakuna bidhaa.</p>';
+document.getElementById('sales').innerHTML=sales.length?
+sales.map(s=>'<div class="item"><b>'+s.name+'</b> x '+s.qty+'<br>'+
+'<span class="small">'+s.date+'<br>Mauzo: '+money(s.sell*s.qty)+
+' | Faida: '+money(s.profit)+'</span></div>').join('')
+:'<p>Bado hakuna mauzo.</p>';}
+render();
+</script></body></html>

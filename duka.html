@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chris Alines Store</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f5;margin:0;padding:16px;color:#222}
+h1{text-align:center;color:#075e3a}
+.card{background:#fff;border-radius:16px;padding:18px;margin:16px auto;max-width:760px;box-shadow:0 2px 10px #0001}
+input{width:100%;padding:14px;margin:7px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
+button{border:0;border-radius:10px;padding:13px 18px;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
+.green{background:#075e3a;width:100%}.blue{background:#1769d6}.orange{background:#f28c13}.red{background:#d92d20}.grey{background:#555}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+.summary{color:#075e3a;font-weight:bold;line-height:1.8}
+.hidden{display:none}.item{border-top:1px solid #eee;padding:14px 0}
+small{color:#555}
+</style>
+</head>
+<body>
+<h1>Chris Alines Store</h1>
+
+<div id="loginBox" class="card">
+<h2>Ingia Dukani</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button class="green" onclick="login()">Ingia</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="app" class="hidden">
+<div class="card">
+<p id="who"></p>
+<button class="grey" onclick="logout()">Toka</button>
+</div>
+
+<div class="card">
+<h2>Ongeza Bidhaa</h2>
+<input id="name" placeholder="Jina la bidhaa">
+<input id="cost" type="number" placeholder="Bei ya kununua (TSh)">
+<input id="sell" type="number" placeholder="Bei ya kuuza (TSh)">
+<input id="stock" type="number" placeholder="Idadi (stock)">
+<button class="green" onclick="addProduct()">Hifadhi Bidhaa</button>
+</div>
+
+<div class="card">
+<h2>Muhtasari</h2>
+<div class="summary" id="summary">Inapakia...</div>
+</div>
+
+<div class="card">
+<h2>Bidhaa Zilizopo</h2>
+<input id="search" placeholder="Tafuta bidhaa..." oninput="render()">
+<div id="products"></div>
+</div>
+
+<div class="card">
+<h2>Historia ya Mauzo</h2>
+<div id="sales"></div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyChVd5MJ24T7zAiQEobgtnS9kATHZWw7_A",
+authDomain:"chris-a-lines-electrics.firebaseapp.com",
+projectId:"chris-a-lines-electrics",
+storageBucket:"chris-a-lines-electrics.firebasestorage.app",
+messagingSenderId:"94560362572",
+appId:"1:94560362572:web:6ee0ab2505731fe5e9d4e9"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+const BOSS="christanabraham112@gmail.com";
+let user=null,isBoss=false,products=[],secrets={},sales=[],unsubs=[];
+
+const money=n=>"TSh "+Number(n||0).toLocaleString();
+const el=id=>document.getElementById(id);
+
+function login(){
+auth.signInWithEmailAndPassword(el("email").value.trim(),el("password").value)
+.catch(e=>el("loginMsg").textContent="Imekataa: "+e.message);
+}
+function logout(){auth.signOut();}
+
+auth.onAuthStateChanged(u=>{
+user=u;isBoss=!!u&&u.email===BOSS;
+el("loginBox").classList.toggle("hidden",!!u);
+el("app").classList.toggle("hidden",!u);
+unsubs.forEach(f=>f());unsubs=[];products=[];secrets={};sales=[];
+if(!u)return;
+el("who").textContent=isBoss?"Karibu Boss":"Karibu Dukani";
+el("cost").classList.toggle("hidden",!isBoss);
+
+unsubs.push(db.collection("bidhaa").orderBy("name").onSnapshot(s=>{
+products=s.docs.map(d=>({id:d.id,...d.data()}));render();
+}));
+unsubs.push(db.collection("mauzo").orderBy("createdAt","desc").limit(100).onSnapshot(s=>{
+sales=s.docs.map(d=>({id:d.id,...d.data()}));render();
+}));
+if(isBoss){
+unsubs.push(db.collection("siri").onSnapshot(s=>{
+secrets={};s.forEach(d=>secrets[d.id]=d.data());render();
+}));
+}
+});
+
+async function addProduct(){
+const name=el("name").value.trim(),sell=+el("sell").value,stock=+el("stock").value,cost=+el("cost").value;
+if(!name||!sell||stock<0)return alert("Jaza jina, bei ya kuuza na stock");
+const ref=await db.collection("bidhaa").add({name,sell,stock,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+if(isBoss)await db.collection("siri").doc(ref.id).set({cost});
+el("name").value=el("cost").value=el("sell").value=el("stock").value="";
+alert("Bidhaa imehifadhiwa");
+}
+
+async function sellProduct(id){
+const p=products.find(x=>x.id===id);
+const qty=+prompt("Unauza ngapi? Stock: "+p.stock,"1");
+if(!qty||qty<1)return;
+if(qty>p.stock)return alert("Stock haitoshi");
+await db.collection("bidhaa").doc(id).update({stock:p.stock-qty});
+await db.collection("mauzo").add({
+bidhaaId:id,name:p.name,qty,price:p.sell,total:p.sell*qty,
+seller:user.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+alert("Umeuza "+p.name+" x"+qty+" = "+money(p.sell*qty));
+}
+
+async function editProduct(id){
+const p=products.find(x=>x.id===id);
+const name=prompt("Jina la bidhaa",p.name);if(name===null)return;
+const sell=+prompt("Bei ya kuuza",p.sell);
+const stock=+prompt("Stock",p.stock);
+await db.collection("bidhaa").doc(id).update({name,sell,stock});
+if(isBoss){
+const cost=+prompt("Bei ya kununua",secrets[id]?.cost||0);
+await db.collection("siri").doc(id).set({cost});
+}
+}
+
+async function deleteProduct(id){
+if(!confirm("Una uhakika unataka kufuta?"))return;
+await db.collection("bidhaa").doc(id).delete();
+if(isBoss)await db.collection("siri").doc(id).delete();
+}
+
+function render(){
+if(!user)return;
+const q=el("search").value.toLowerCase();
+const totalSales=sales.reduce((a,s)=>a+(+s.total||0),0);
+let html="Jumla ya Mauzo: "+money(totalSales)+"<br>";
+if(isBoss){
+const stockValue=products.reduce((a,p)=>a+(secrets[p.id]?.cost||0)*p.stock,0);
+const profit=sales.reduce((a,s)=>a+((s.price-(secrets[s.bidhaaId]?.cost||0))*s.qty),0);
+html="Thamani ya Stock: "+money(stockValue)+"<br>"+html+"Jumla ya Faida: "+money(profit);
+}
+el("summary").innerHTML=html;
+
+el("products").innerHTML=products
+.filter(p=>p.name.toLowerCase().includes(q))
+.map(p=>{
+const cost=secrets[p.id]?.cost||0;
+return `<div class="item"><b>${p.name}</b><br>
+${isBoss?`Kununua: ${money(cost)} | `:""}Kuuza: ${money(p.sell)}
+${isBoss?` | Faida kwa moja: ${money(p.sell-cost)}`:""}<br>
+Stock: ${p.stock}<br><br>
+<div class="row">
+<button class="blue" onclick="sellProduct('${p.id}')">Uza</button>
+<button class="orange" onclick="editProduct('${p.id}')">Badili</button>
+${isBoss?`<button class="red" onclick="deleteProduct('${p.id}')">Futa</button>`:""}
+</div></div>`;
+}).join("")||"<p>Hakuna bidhaa.</p>";
+
+el("sales").innerHTML=sales.map(s=>
+`<div class="item"><b>${s.name}</b> x${s.qty}<br>${money(s.total)}
+<br><small>${s.createdAt?.toDate().toLocaleString()||""}</small></div>`
+).join("")||"<p>Bado hakuna mauzo.</p>";
+}
+</script>
+</body>
+</html>

@@ -3,58 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chris Alines Store</title>
+<title>Chris A Lines Electrics</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f5;margin:0;padding:16px;color:#222}
-h1{text-align:center;color:#075e3a}
-.card{background:#fff;border-radius:16px;padding:18px;margin:16px auto;max-width:760px;box-shadow:0 2px 10px #0001}
-input{width:100%;padding:14px;margin:7px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box;font-size:16px}
-button{border:0;border-radius:10px;padding:13px 18px;color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
-.green{background:#075e3a;width:100%}.blue{background:#1769d6}.orange{background:#f28c13}.red{background:#d92d20}.grey{background:#555}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
-.summary{color:#075e3a;font-weight:bold;line-height:1.8}
-.hidden{display:none}.item{border-top:1px solid #eee;padding:14px 0}
-small{color:#555}.total{font-size:20px;font-weight:bold;color:#075e3a;margin:14px 0}
+body{font-family:Arial,sans-serif;background:#eef2f7;margin:0;padding:15px}
+.card{background:#fff;border-radius:14px;padding:16px;margin:14px auto;max-width:650px;box-shadow:0 2px 10px #0002}
+h1,h2{color:#123b78}
+input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:9px;font-size:16px}
+button{padding:12px;border:0;border-radius:9px;color:#fff;font-weight:bold;cursor:pointer}
+.green{background:#159947;width:100%}
+.blue{background:#1677d2}
+.orange{background:#e88900}
+.red{background:#d92d20}
+.item{border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.hidden{display:none}
+#summary{font-size:18px;line-height:1.7}
+#cartTotal{font-size:18px;font-weight:bold;margin:12px 0}
+#payable{font-size:22px;font-weight:bold;color:#159947;margin:12px 0}
 </style>
 </head>
 <body>
-<h1>Chris Alines Store</h1>
-<div id="loginBox" class="card">
-<h2>Ingia Dukani</h2>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
+<div class="card" id="loginBox">
+<h1>Chris A Lines Electrics</h1>
+<input id="email" type="email" placeholder="Barua pepe">
+<input id="password" type="password" placeholder="Nenosiri">
 <button class="green" onclick="login()">Ingia</button>
 <p id="loginMsg"></p>
 </div>
 <div id="app" class="hidden">
 <div class="card">
+<h1>Chris A Lines Electrics</h1>
 <p id="who"></p>
-<button class="grey" onclick="logout()">Toka</button>
+<div id="summary"></div>
+<button class="red" onclick="logout()">Toka</button>
 </div>
 <div class="card">
 <h2>Ongeza Bidhaa</h2>
 <input id="name" placeholder="Jina la bidhaa">
-<input id="cost" type="number" placeholder="Bei ya kununua (TSh)">
-<input id="sell" type="number" placeholder="Bei ya kuuza (TSh)">
-<input id="stock" type="number" placeholder="Idadi (stock)">
+<input id="cost" type="number" placeholder="Bei ya kununua">
+<input id="sell" type="number" placeholder="Bei ya kuuza">
+<input id="stock" type="number" placeholder="Stock">
 <button class="green" onclick="addProduct()">Hifadhi Bidhaa</button>
 </div>
 <div class="card">
-<h2>Muhtasari</h2>
-<div class="summary" id="summary">Inapakia...</div>
-</div>
-<div class="card">
 <h2>Listi ya Mteja</h2>
-<div id="cart"><p>Listi ni tupu.</p></div>
-<div class="total" id="cartTotal"></div>
+<div id="cart"></div>
+<div id="cartTotal"></div>
+<input id="discount" type="number" placeholder="Discount (TSh) - acha wazi kama hakuna" oninput="render()">
+<div id="payable"></div>
 <button class="green" onclick="checkout()">Uza Zote Mara Moja</button>
 <br><br>
-<button class="grey" style="width:100%" onclick="clearCart()">Futa Listi Yote</button>
+<button class="red" onclick="clearCart()">Futa Listi Yote</button>
 </div>
 <div class="card">
-<h2>Bidhaa Zilizopo</h2>
+<h2>Bidhaa Dukani</h2>
 <input id="search" placeholder="Tafuta bidhaa..." oninput="render()">
 <div id="products"></div>
+</div>
+<div class="card">
+<h2>Matumizi ya Duka</h2>
+<input id="expName" placeholder="Aina ya matumizi, mfano Usafiri">
+<input id="expAmount" type="number" placeholder="Kiasi (TSh)">
+<button class="green" onclick="addExpense()">Hifadhi Matumizi</button>
+<div id="expenses"></div>
 </div>
 <div class="card">
 <h2>Historia ya Mauzo</h2>
@@ -66,159 +77,175 @@ small{color:#555}.total{font-size:20px;font-weight:bold;color:#075e3a;margin:14p
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={
-apiKey:"AIzaSyChVd5MJ24T7zAiQEobgtnS9kATHZWw7_A",
-authDomain:"chris-a-lines-electrics.firebaseapp.com",
-projectId:"chris-a-lines-electrics",
-storageBucket:"chris-a-lines-electrics.firebasestorage.app",
-messagingSenderId:"94560362572",
-appId:"1:94560362572:web:6ee0ab2505731fe5e9d4e9"
+apiKey:"AIzaSyC7aBw5Z3eGkL9mN0pQrStUvWxYz123456",
+authDomain:"chris-a-lines.firebaseapp.com",
+projectId:"chris-a-lines",
+storageBucket:"chris-a-lines.appspot.com",
+messagingSenderId:"123456789012",
+appId:"1:123456789012:web:abcdef1234567890"
 };
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore();
-const BOSS="christanabraham112@gmail.com";
-let user=null,isBoss=false,products=[],secrets={},sales=[],unsubs=[],cart=[];
-const money=n=>"TSh "+Number(n||0).toLocaleString();
-const el=id=>document.getElementById(id);
-function login(){
-auth.signInWithEmailAndPassword(el("email").value.trim(),el("password").value)
-.catch(e=>el("loginMsg").textContent="Imekataa: "+e.message);
+const auth=firebase.auth();
+const db=firebase.firestore();
+let user=null,products=[],sales=[],expenses=[],cart=[];
+auth.onAuthStateChanged(u=>{
+user=u;
+document.getElementById("loginBox").classList.toggle("hidden",!!u);
+document.getElementById("app").classList.toggle("hidden",!u);
+if(u){
+document.getElementById("who").innerText="Umeingia: "+u.email;
+db.collection("bidhaa").onSnapshot(s=>{products=s.docs.map(d=>({id:d.id,...d.data()}));render();});
+db.collection("mauzo").orderBy("createdAt","desc").onSnapshot(s=>{sales=s.docs.map(d=>({id:d.id,...d.data()}));render();});
+db.collection("matumizi").orderBy("createdAt","desc").onSnapshot(s=>{expenses=s.docs.map(d=>({id:d.id,...d.data()}));render();});
+}
+});
+function isBoss(){return user&&user.email==="boss@chrisalines.co.tz";}
+function money(n){return "TSh "+Math.round(n||0).toLocaleString();}
+async function login(){
+try{await auth.signInWithEmailAndPassword(email.value,password.value);}
+catch(e){loginMsg.innerText="Imeshindikana: "+e.message;}
 }
 function logout(){auth.signOut();}
-auth.onAuthStateChanged(u=>{
-user=u;isBoss=!!u&&u.email===BOSS;
-el("loginBox").classList.toggle("hidden",!!u);
-el("app").classList.toggle("hidden",!u);
-unsubs.forEach(f=>f());unsubs=[];products=[];secrets={};sales=[];cart=[];
-if(!u)return;
-el("who").textContent=isBoss?"Karibu Boss":"Karibu Dukani";
-el("cost").classList.toggle("hidden",!isBoss);
-unsubs.push(db.collection("bidhaa").orderBy("name").onSnapshot(s=>{
-products=s.docs.map(d=>({id:d.id,...d.data()}));render();
-}));
-unsubs.push(db.collection("mauzo").orderBy("createdAt","desc").limit(100).onSnapshot(s=>{
-sales=s.docs.map(d=>({id:d.id,...d.data()}));render();
-}));
-if(isBoss){
-unsubs.push(db.collection("siri").onSnapshot(s=>{
-secrets={};s.forEach(d=>secrets[d.id]=d.data());render();
-}));
-}
-render();
-});
 async function addProduct(){
-const name=el("name").value.trim(),sell=+el("sell").value,stock=+el("stock").value,cost=+el("cost").value;
-if(!name||!sell||stock<0)return alert("Jaza jina, bei ya kuuza na stock");
-const ref=await db.collection("bidhaa").add({name,sell,stock,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-if(isBoss)await db.collection("siri").doc(ref.id).set({cost});
-el("name").value=el("cost").value=el("sell").value=el("stock").value="";
+if(!name.value||!sell.value)return alert("Jaza jina na bei ya kuuza");
+await db.collection("bidhaa").add({
+name:name.value,cost:+cost.value||0,sell:+sell.value,stock:+stock.value||0,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+name.value=cost.value=sell.value=stock.value="";
 alert("Bidhaa imehifadhiwa");
+}
+async function addExpense(){
+if(!expName.value||!expAmount.value)return alert("Jaza aina ya matumizi na kiasi");
+await db.collection("matumizi").add({
+name:expName.value,amount:+expAmount.value,by:user.email,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+expName.value=expAmount.value="";
+alert("Matumizi yamehifadhiwa");
+}
+async function deleteExpense(id){
+if(!confirm("Una uhakika unataka kufuta matumizi haya?"))return;
+await db.collection("matumizi").doc(id).delete();
 }
   function addToCart(id){
 const p=products.find(x=>x.id===id);
-const already=cart.find(x=>x.id===id)?.qty||0;
-const qty=+prompt("Idadi ya "+p.name+"? Stock: "+p.stock,"1");
-if(!qty||qty<1)return;
-if(already+qty>p.stock)return alert("Stock haitoshi. Kwenye listi tayari kuna "+already);
-const found=cart.find(x=>x.id===id);
-if(found)found.qty+=qty;
-else cart.push({id:p.id,name:p.name,price:p.sell,qty});
+if(!p||p.stock<1)return alert("Stock imeisha");
+const item=cart.find(x=>x.id===id);
+if(item){
+if(item.qty>=p.stock)return alert("Stock haitoshi");
+item.qty++;
+}else cart.push({id:p.id,name:p.name,price:p.sell,cost:p.cost,qty:1});
 render();
-alert(p.name+" imeongezwa kwenye listi");
-window.scrollTo({top:0,behavior:"smooth"});
 }
-function removeFromCart(id){
-cart=cart.filter(x=>x.id!==id);render();
+function changeQty(i,d){
+const p=products.find(x=>x.id===cart[i].id);
+cart[i].qty+=d;
+if(p&&cart[i].qty>p.stock){cart[i].qty=p.stock;alert("Stock haitoshi");}
+if(cart[i].qty<1)cart.splice(i,1);
+render();
 }
-function clearCart(){
-if(cart.length&&confirm("Una uhakika unataka kufuta listi yote?")){cart=[];render();}
-}
+function removeFromCart(i){cart.splice(i,1);render();}
+function clearCart(){cart=[];discount.value="";render();}
 async function checkout(){
-if(!cart.length)return alert("Listi ni tupu");
-for(const item of cart){
-const p=products.find(x=>x.id===item.id);
-if(!p||item.qty>p.stock)return alert("Stock haitoshi kwa "+item.name);
+if(!cart.length)return alert("Listi ya mteja ni tupu");
+const subtotal=cart.reduce((a,x)=>a+x.price*x.qty,0);
+let disc=+discount.value||0;
+if(disc<0)disc=0;
+if(disc>subtotal)return alert("Discount haiwezi kuzidi jumla ya listi");
+const payable=subtotal-disc;
+const ratio=subtotal?payable/subtotal:1;
+if(!confirm("Jumla: "+money(subtotal)+"\nDiscount: "+money(disc)+"\nMteja analipa: "+money(payable)+"\n\nUna uhakika?"))return;
+for(const x of cart){
+const p=products.find(y=>y.id===x.id);
+if(!p||p.stock<x.qty)return alert("Stock ya "+x.name+" haitoshi");
 }
-const total=cart.reduce((a,x)=>a+x.price*x.qty,0);
-if(!confirm("Uza bidhaa zote kwa jumla ya "+money(total)+"?"))return;
 const batch=db.batch();
-const groupId=Date.now().toString();
-for(const item of cart){
-const p=products.find(x=>x.id===item.id);
-batch.update(db.collection("bidhaa").doc(item.id),{stock:p.stock-item.qty});
+for(const x of cart){
+const effPrice=x.price*ratio;
 batch.set(db.collection("mauzo").doc(),{
-bidhaaId:item.id,name:item.name,qty:item.qty,price:item.price,
-total:item.price*item.qty,seller:user.email,groupId,
-createdAt:firebase.firestore.FieldValue.serverTimestamp()
-});
+name:x.name,qty:x.qty,price:effPrice,cost:x.cost,
+total:effPrice*x.qty,discount:(x.price-effPrice)*x.qty,
+by:user.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+batch.update(db.collection("bidhaa").doc(x.id),{
+stock:firebase.firestore.FieldValue.increment(-x.qty)});
 }
 await batch.commit();
-alert("Mauzo yamekamilika: "+money(total));
-cart=[];render();
-}
-async function sellProduct(id){
-const p=products.find(x=>x.id===id);
-const qty=+prompt("Unauza ngapi? Stock: "+p.stock,"1");
-if(!qty||qty<1)return;
-if(qty>p.stock)return alert("Stock haitoshi");
-await db.collection("bidhaa").doc(id).update({stock:p.stock-qty});
-await db.collection("mauzo").add({
-bidhaaId:id,name:p.name,qty,price:p.sell,total:p.sell*qty,
-seller:user.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()
-});
-alert("Umeuza "+p.name+" x"+qty+" = "+money(p.sell*qty));
+cart=[];discount.value="";
+alert("Mauzo yamehifadhiwa. Mteja amelipa "+money(payable));
+render();
 }
 async function editProduct(id){
 const p=products.find(x=>x.id===id);
-const name=prompt("Jina la bidhaa",p.name);if(name===null)return;
-const sell=+prompt("Bei ya kuuza",p.sell);
-const stock=+prompt("Stock",p.stock);
-await db.collection("bidhaa").doc(id).update({name,sell,stock});
-if(isBoss){
-const cost=+prompt("Bei ya kununua",secrets[id]?.cost||0);
-await db.collection("siri").doc(id).set({cost});
-}
+const n=prompt("Jina la bidhaa",p.name);if(n===null)return;
+const c=prompt("Bei ya kununua",p.cost);if(c===null)return;
+const s=prompt("Bei ya kuuza",p.sell);if(s===null)return;
+const st=prompt("Stock",p.stock);if(st===null)return;
+await db.collection("bidhaa").doc(id).update({name:n,cost:+c||0,sell:+s||0,stock:+st||0});
 }
 async function deleteProduct(id){
-if(!confirm("Una uhakika unataka kufuta?"))return;
+if(!confirm("Una uhakika unataka kufuta bidhaa hii?"))return;
 await db.collection("bidhaa").doc(id).delete();
-if(isBoss)await db.collection("siri").doc(id).delete();
 }
-  function render(){
+  function sameDay(d){
+if(!d||!d.toDate)return false;
+const a=d.toDate(),b=new Date();
+return a.getDate()===b.getDate()&&a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear();
+}
+function render(){
 if(!user)return;
-const q=el("search").value.toLowerCase();
-const totalSales=sales.reduce((a,s)=>a+(+s.total||0),0);
-let html="Jumla ya Mauzo: "+money(totalSales)+"<br>";
-if(isBoss){
-const stockValue=products.reduce((a,p)=>a+(secrets[p.id]?.cost||0)*p.stock,0);
-const profit=sales.reduce((a,s)=>a+((s.price-(secrets[s.bidhaaId]?.cost||0))*s.qty),0);
-html="Thamani ya Stock: "+money(stockValue)+"<br>"+html+"Jumla ya Faida: "+money(profit);
+const totalSales=sales.reduce((a,x)=>a+(x.total||0),0);
+const todaySales=sales.filter(x=>sameDay(x.createdAt)).reduce((a,x)=>a+(x.total||0),0);
+const totalExp=expenses.reduce((a,x)=>a+(x.amount||0),0);
+const todayExp=expenses.filter(x=>sameDay(x.createdAt)).reduce((a,x)=>a+(x.amount||0),0);
+const profit=sales.reduce((a,x)=>a+((x.price||0)-(x.cost||0))*(x.qty||0),0);
+const stockValue=products.reduce((a,x)=>a+(x.cost||0)*(x.stock||0),0);
+let html="Mauzo Yote: <b>"+money(totalSales)+"</b><br>";
+html+="Mauzo ya Leo: <b>"+money(todaySales)+"</b><br>";
+html+="Matumizi ya Leo: <b>"+money(todayExp)+"</b><br>";
+html+="Pesa Inayotakiwa Kubaki Leo: <b>"+money(todaySales-todayExp)+"</b><br>";
+if(isBoss()){
+html+="Thamani ya Stock: <b>"+money(stockValue)+"</b><br>";
+html+="Faida ya Mauzo: <b>"+money(profit)+"</b><br>";
+html+="Matumizi Yote: <b>"+money(totalExp)+"</b><br>";
+html+="Faida Halisi: <b>"+money(profit-totalExp)+"</b>";
 }
-el("summary").innerHTML=html;
-el("cart").innerHTML=cart.map(x=>
-`<div class="item"><b>${x.name}</b> x${x.qty}<br>
-${money(x.price)} kwa moja = <b>${money(x.price*x.qty)}</b><br><br>
-<button class="red" onclick="removeFromCart('${x.id}')">Ondoa</button></div>`
-).join("")||"<p>Listi ni tupu. Bonyeza Ongeza Listini kwenye bidhaa.</p>";
-el("cartTotal").textContent=cart.length?"Jumla ya Mteja: "+money(cart.reduce((a,x)=>a+x.price*x.qty,0)):"";
-el("products").innerHTML=products
+summary.innerHTML=html;
+const q=(search.value||"").toLowerCase();
+productsDiv();
+function productsDiv(){
+document.getElementById("products").innerHTML=products
 .filter(p=>p.name.toLowerCase().includes(q))
-.map(p=>{
-const cost=secrets[p.id]?.cost||0;
-return `<div class="item"><b>${p.name}</b><br>
-${isBoss?`Kununua: ${money(cost)} | `:""}Kuuza: ${money(p.sell)}
-${isBoss?` | Faida kwa moja: ${money(p.sell-cost)}`:""}<br>
-Stock: ${p.stock}<br><br>
+.map(p=>`<div class="item"><b>${p.name}</b><br>
+Bei: ${money(p.sell)} | Stock: ${p.stock}
+${isBoss()?"<br>Bei ya kununua: "+money(p.cost):""}
+<div class="row"><button class="blue" onclick="addToCart('${p.id}')">Weka Kwenye Listi</button>
+${isBoss()?`<button class="orange" onclick="editProduct('${p.id}')">Hariri</button>
+<button class="red" onclick="deleteProduct('${p.id}')">Futa</button>`:""}
+</div></div>`).join("")||"Hakuna bidhaa";
+}
+document.getElementById("cart").innerHTML=cart.map((x,i)=>`
+<div class="item"><b>${x.name}</b><br>
+${money(x.price)} x ${x.qty} = <b>${money(x.price*x.qty)}</b>
 <div class="row">
-<button class="blue" onclick="addToCart('${p.id}')">Ongeza Listini</button>
-<button class="green" style="width:auto" onclick="sellProduct('${p.id}')">Uza Moja</button>
-<button class="orange" onclick="editProduct('${p.id}')">Badili</button>
-${isBoss?`<button class="red" onclick="deleteProduct('${p.id}')">Futa</button>`:""}
-</div></div>`;
-}).join("")||"<p>Hakuna bidhaa.</p>";
-el("sales").innerHTML=sales.map(s=>
-`<div class="item"><b>${s.name}</b> x${s.qty}<br>${money(s.total)}
-<br><small>${s.createdAt?.toDate().toLocaleString()||""}</small></div>`
-).join("")||"<p>Bado hakuna mauzo.</p>";
+<button class="orange" onclick="changeQty(${i},-1)">-</button>
+<button class="blue" onclick="changeQty(${i},1)">+</button>
+<button class="red" onclick="removeFromCart(${i})">Ondoa</button>
+</div></div>`).join("")||"Listi ni tupu";
+const subtotal=cart.reduce((a,x)=>a+x.price*x.qty,0);
+let disc=+discount.value||0;
+if(disc>subtotal)disc=subtotal;
+if(disc<0)disc=0;
+cartTotal.innerText="Jumla kabla ya discount: "+money(subtotal);
+payable.innerText=cart.length?"Mteja analipa: "+money(subtotal-disc):"";
+document.getElementById("expenses").innerHTML=expenses.map(x=>`
+<div class="item"><b>${x.name}</b>: ${money(x.amount)}<br>
+<small>${x.by||""} ${x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString():""}</small>
+${isBoss()?`<div class="row"><button class="red" onclick="deleteExpense('${x.id}')">Futa</button></div>`:""}
+</div>`).join("")||"Hakuna matumizi";
+document.getElementById("sales").innerHTML=sales.slice(0,50).map(x=>`
+<div class="item"><b>${x.name}</b> x ${x.qty} = ${money(x.total)}
+${x.discount?"<br>Discount: "+money(x.discount):""}<br>
+<small>${x.by||""} ${x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString():""}</small>
+</div>`).join("")||"Hakuna mauzo";
 }
 </script>
 </body>

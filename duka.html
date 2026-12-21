@@ -20,7 +20,17 @@ button{padding:12px;border:0;border-radius:9px;color:#fff;font-weight:bold;curso
 #summary{font-size:18px;line-height:1.7}
 #cartTotal{font-size:18px;font-weight:bold;margin:12px 0}
 #payable{font-size:22px;font-weight:bold;color:#159947;margin:12px 0}
-</style>
+body{background:#f4f6f9!important;margin:0;padding:12px}
+h1{background:linear-gradient(135deg,#062f63,#0756a8);color:#fff;padding:20px 16px;border-radius:20px;text-align:center}
+.card{border-radius:20px!important;box-shadow:0 4px 18px rgba(0,0,0,.10)}
+#products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#products .item{background:#fff;border:0!important;border-radius:18px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.10)}
+#products .item b{font-size:17px;color:#062f63}
+.qty-row{display:flex;align-items:center;gap:7px;margin:12px 0}
+.qty-row label{font-weight:800}
+.qty-row input{width:60px;padding:11px 3px;text-align:center;font-size:18px;font-weight:800;border:2px solid #f7b500;border-radius:10px}
+.qty-row button{flex:1;background:#f7b500!important;color:#111!important;border:0;padding:13px 4px;border-radius:10px;font-weight:800}
+#search{border:2px solid #dbe3ee;border-radius:14px;padding:15px!important}</style>
 </head>
 <body>
 <div class="card" id="loginBox">
@@ -126,14 +136,15 @@ async function deleteExpense(id){
 if(!confirm("Una uhakika unataka kufuta matumizi haya?"))return;
 await db.collection("matumizi").doc(id).delete();
 }
-  function addToCart(id){
+function addToCart(id){
 const p=products.find(x=>x.id===id);
 if(!p||p.stock<1)return alert("Stock imeisha");
+const qty=Math.max(1,parseInt(document.getElementById('qty-'+id)?.value)||1);
 const item=cart.find(x=>x.id===id);
-if(item){
-if(item.qty>=p.stock)return alert("Stock haitoshi");
-item.qty++;
-}else cart.push({id:p.id,name:p.name,price:p.sell,cost:p.cost,qty:1});
+const current=item?item.qty:0;
+if(current+qty>p.stock)return alert("Stock haitoshi. Zimebaki "+p.stock);
+if(item)item.qty+=qty;
+else cart.push({id:p.id,name:p.name,price:p.price,qty:qty});
 render();
 }
 function changeQty(i,d){
@@ -217,7 +228,7 @@ document.getElementById("products").innerHTML=products
 .map(p=>`<div class="item"><b>${p.name}</b><br>
 Bei: ${money(p.sell)} | Stock: ${p.stock}
 ${isBoss()?"<br>Bei ya kununua: "+money(p.cost):""}
-<div class="row"><button class="blue" onclick="addToCart('${p.id}')">Weka Kwenye Listi</button>
+<div class="qty-row"><label>Idadi:</label><input type="number" id="qty-${p.id}" value="1" min="1" step="1" inputmode="numeric"><button type="button" onclick="addToCart('${p.id}')">Ongeza Kikapuni</button></div>
 ${isBoss()?`<button class="orange" onclick="editProduct('${p.id}')">Hariri</button>
 <button class="red" onclick="deleteProduct('${p.id}')">Futa</button>`:""}
 </div></div>`).join("")||"Hakuna bidhaa";

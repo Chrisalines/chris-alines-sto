@@ -144,7 +144,7 @@ const item=cart.find(x=>x.id===id);
 const current=item?item.qty:0;
 if(current+qty>p.stock)return alert("Stock haitoshi. Zimebaki "+p.stock);
 if(item)item.qty+=qty;
-else cart.push({id:p.id,name:p.name,price:p.price,qty:qty});
+else cart.push({id:p.id,name:p.name,price:p.sell,qty:qty});
 render();
 }
 function changeQty(i,d){

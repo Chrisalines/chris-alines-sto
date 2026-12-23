@@ -259,5 +259,54 @@ ${x.discount?"<br>Discount: "+money(x.discount):""}<br>
 </div>`).join("")||"Hakuna mauzo";
 }
 </script>
+  <script>
+// Tofauti ya Boss na Dukani
+const BOSS_EMAIL = "christanabraham112@gmail.com";
+
+function applyBossRules() {
+  // Tafuta email ya aliyeingia kwenye ukurasa
+  const all = document.querySelectorAll("p, div, span");
+  let email = "";
+  all.forEach(el => {
+    const t = el.textContent.trim();
+    if (t.startsWith("Umeingia:") && t.includes("@")) {
+      email = t.replace("Umeingia:", "").trim().toLowerCase();
+    }
+  });
+  if (!email) return;
+
+  const isBoss = email === BOSS_EMAIL;
+
+  // Ficha sehemu nzima kwa kichwa chake
+  function hideSection(title) {
+    document.querySelectorAll("h1, h2, h3").forEach(h => {
+      if (h.textContent.trim() === title) {
+        h.parentElement.style.display = isBoss ? "" : "none";
+      }
+    });
+  }
+
+  // Ficha mstari mmoja wa muhtasari
+  function hideLine(startsWith) {
+    document.querySelectorAll("p, div, span").forEach(el => {
+      const t = el.textContent.trim();
+      if (t.startsWith(startsWith) && el.children.length === 0) {
+        el.style.display = isBoss ? "" : "none";
+      }
+    });
+  }
+
+  hideSection("Ongeza Bidhaa");
+  hideSection("Historia ya Mauzo");
+  hideLine("Mauzo Yote:");
+  hideLine("Matumizi ya Leo:");
+  hideLine("Pesa Inayotakiwa Kubaki Leo:");
+}
+
+// Endesha kila ukurasa unapobadilika (baada ya kuingia)
+const observer = new MutationObserver(applyBossRules);
+observer.observe(document.body, { childList: true, subtree: true });
+applyBossRules();
+</script>
 </body>
 </html>

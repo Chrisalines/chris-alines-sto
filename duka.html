@@ -109,7 +109,7 @@ db.collection("mauzo").orderBy("createdAt","desc").onSnapshot(s=>{sales=s.docs.m
 db.collection("matumizi").orderBy("createdAt","desc").onSnapshot(s=>{expenses=s.docs.map(d=>({id:d.id,...d.data()}));render();});
 }
 });
-function isBoss(){return user&&user.email==="boss@chrisalines.co.tz";}
+function isBoss(){return user&&user.email==="christanabraham112@gmail.com";}
 function money(n){return "TSh "+Math.round(n||0).toLocaleString();}
 async function login(){
 try{await auth.signInWithEmailAndPassword(email.value,password.value);}

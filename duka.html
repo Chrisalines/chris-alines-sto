@@ -275,13 +275,13 @@ function applyBossRules() {
   });
   if (!email) return;
 
-  const isBoss = email === BOSS_EMAIL;
+  const bossMode = email === BOSS_EMAIL;
 
   // Ficha sehemu nzima kwa kichwa chake
   function hideSection(title) {
     document.querySelectorAll("h1, h2, h3").forEach(h => {
       if (h.textContent.trim() === title) {
-        h.parentElement.style.display = isBoss ? "" : "none";
+        h.parentElement.style.display = bossMode ? "" : "none";
       }
     });
   }

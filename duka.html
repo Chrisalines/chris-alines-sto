@@ -117,6 +117,7 @@ catch(e){loginMsg.innerText="Imeshindikana: "+e.message;}
 }
 function logout(){auth.signOut();}
 async function addProduct(){
+  const name=document.getElementById("name"),sell=document.getElementById("sell"),cost=document.getElementById("cost"),stock=document.getElementById("stock");
 if(!name.value||!sell.value)return alert("Jaza jina na bei ya kuuza");
 await db.collection("bidhaa").add({
 name:name.value,cost:+cost.value||0,sell:+sell.value,stock:+stock.value||0,

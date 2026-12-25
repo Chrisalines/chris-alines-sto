@@ -180,7 +180,7 @@ by:user.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
 batch.update(db.collection("bidhaa").doc(x.id),{
 stock:firebase.firestore.FieldValue.increment(-x.qty)});
 }
-await batch.commit();
+try{await batch.commit();}catch(e){alert("Kosa: "+e.message);return;}
 cart=[];discount.value="";
 alert("Mauzo yamehifadhiwa. Mteja amelipa "+money(payable));
 render();

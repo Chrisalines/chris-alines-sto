@@ -174,7 +174,7 @@ const batch=db.batch();
 for(const x of cart){
 const effPrice=x.price*ratio;
 batch.set(db.collection("mauzo").doc(),{
-name:x.name,qty:x.qty,price:effPrice,cost:x.cost,
+name:x.name,qty:x.qty,price:effPrice,cost:x.cost||0,
 total:effPrice*x.qty,discount:(x.price-effPrice)*x.qty,
 by:user.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
 batch.update(db.collection("bidhaa").doc(x.id),{

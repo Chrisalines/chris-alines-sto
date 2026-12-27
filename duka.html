@@ -181,9 +181,21 @@ batch.update(db.collection("bidhaa").doc(x.id),{
 stock:firebase.firestore.FieldValue.increment(-x.qty)});
 }
 try{await batch.commit();}catch(e){alert("Kosa: "+e.message);return;}
+onyeshaRisiti(subtotal,disc,payable);
 cart=[];discount.value="";
-alert("Mauzo yamehifadhiwa. Mteja amelipa "+money(payable));
 render();
+}
+  function onyeshaRisiti(subtotal,disc,payable){
+let tarehe=new Date().toLocaleString("sw-TZ");
+let mistari=cart.map(x=>x.name+" x"+x.qty+" = "+money(x.price*x.qty)).join("\n");
+let ujumbe="RISITI YA MAUZO\n"+tarehe+"\n----------------\n"+mistari+"\n----------------\nJumla: "+money(subtotal)+"\nPunguzo: "+money(disc)+"\nAMELIPA: "+money(payable)+"\nAsante kwa kununua!";
+let box=document.createElement("div");
+box.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
+box.innerHTML='<div style="background:#fff;color:#000;max-width:360px;width:100%;padding:20px;border-radius:12px;font-family:monospace"><h3 style="text-align:center;margin:0">RISITI YA MAUZO</h3><p style="text-align:center">'+tarehe+'</p><hr><pre style="white-space:pre-wrap">'+mistari+'</pre><hr><p>Jumla: '+money(subtotal)+'<br>Punguzo: '+money(disc)+'<br><b>AMELIPA: '+money(payable)+'</b></p><p style="text-align:center">Asante kwa kununua!</p><button id="risitiWhatsApp" style="width:100%;padding:12px;margin:4px 0;background:#25D366;color:#fff;border:0;border-radius:8px">Tuma WhatsApp</button><button id="risitiChapisha" style="width:100%;padding:12px;margin:4px 0">Chapisha</button><button id="risitiFunga" style="width:100%;padding:12px;margin:4px 0">Funga</button></div>';
+document.body.appendChild(box);
+document.getElementById("risitiWhatsApp").onclick=function(){window.open("https://wa.me/?text="+encodeURIComponent(ujumbe),"_blank");};
+document.getElementById("risitiChapisha").onclick=function(){window.print();};
+document.getElementById("risitiFunga").onclick=function(){box.remove();};
 }
 async function editProduct(id){
 const p=products.find(x=>x.id===id);
